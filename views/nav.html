@@ -1,12 +1,28 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <img src="/img/caps.jpeg" width="200">
-    <div><a class="navbar-brand page-title" href="/students">XYZ University</a></div>
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+<nav class="navbar navbar-expand-lg app-navbar" aria-label="Main navigation">
+    <a class="navbar-brand" href="/" aria-label="XYZ University student records home">
+        <img class="brand-mark" src="/img/caps.jpeg" alt="">
+        <span>XYZ University</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#mainNavigation"
+            aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNavigation">
         <ul class="navbar-nav mr-auto">
-            <li class="nav-item active">
-                <a class="nav-link" href="/">Home</a>
-                <a class="nav-link" href="/students">Students list</a>
+            <li class="nav-item {{#homeActive}}active{{/homeActive}}">
+                <a class="nav-link" href="/" {{#homeActive}}aria-current="page"{{/homeActive}}>Overview</a>
+            </li>
+            <li class="nav-item {{#studentsActive}}active{{/studentsActive}}">
+                <a class="nav-link" href="/students" {{#studentsActive}}aria-current="page"{{/studentsActive}}>Students</a>
             </li>
         </ul>
+        <div class="nav-actions">
+            <a class="btn btn-primary btn-sm" href="/supplier-add">Add student</a>
+            <button class="btn btn-outline-light btn-sm" id="theme-toggle" type="button"
+                    aria-label="Switch to dark theme" aria-pressed="false">
+                <span aria-hidden="true">◐</span>
+                <span class="theme-label">Dark theme</span>
+            </button>
+        </div>
     </div>
 </nav>

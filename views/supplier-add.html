@@ -1,18 +1,30 @@
 {{>header}}
-<div class="container">
+<div class="app-layout">
     {{>nav}}
-    <a class="btn btn-outline-secondary mt-3" href="/students">Return to students</a>
-    <div class="mt-2">
-        {{#errors}}
-        <div class="alert alert-warning" role="alert">
-            {{msg}}
+    <main id="main-content" class="app-shell">
+        <header class="page-heading">
+            <div>
+                <p class="eyebrow">STUDENT DIRECTORY</p>
+                <h1>Add student</h1>
+                <p class="page-subtitle">Enter the student’s details to create a record.</p>
+            </div>
+            <a class="btn btn-outline-secondary" href="/students">Back to students</a>
+        </header>
+        {{#hasErrors}}
+        <div class="alert alert-danger" role="alert">
+            <strong>Review these fields:</strong>
+            <ul class="mb-0 mt-1">
+                {{#errors}}<li>{{msg}}</li>{{/errors}}
+            </ul>
         </div>
-        {{/errors}}
-    </div>
-    <form action="/supplier-add" method="POST">
-        {{>supplier-form-fields}}
-        <button type="submit" class="btn btn-primary">Submit</button>
-    </form>
-
+        {{/hasErrors}}
+        <form action="/supplier-add" method="POST" class="form-panel" data-student-form>
+            {{>supplier-form-fields}}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Create student</button>
+                <a class="btn btn-outline-secondary" href="/students">Cancel</a>
+            </div>
+        </form>
+    </main>
 </div>
 {{>footer}}

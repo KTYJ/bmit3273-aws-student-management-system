@@ -1,10 +1,52 @@
 {{>header}}
-<div class="container">
+<div class="app-layout">
     {{>nav}}
-    <div class="container">
-        <h1>Welcome</h1>
-        <p>Use this app to keep track of your student inquiries</p>
-        <p><a href="/students">List of students</a></p>
-    </div>
+    <main id="main-content" class="app-shell">
+        <header class="page-heading">
+            <div>
+                <p class="eyebrow">OVERVIEW</p>
+                <h1>Student records</h1>
+                <p class="page-subtitle">A clear view of your university student directory.</p>
+            </div>
+            <a class="btn btn-primary" href="/supplier-add">Add student</a>
+        </header>
+        <section class="stats-grid" aria-label="Student directory statistics">
+            <article class="stat-card">
+                <div class="stat-icon stat-icon-primary" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <p class="stat-label">Total students</p>
+                <p class="stat-value">{{stats.totalStudents}}</p>
+                <p class="stat-caption">Records in the directory</p>
+            </article>
+            <article class="stat-card">
+                <div class="stat-icon stat-icon-success" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM12 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
+                </div>
+                <p class="stat-label">Cities represented</p>
+                <p class="stat-value">{{stats.citiesCovered}}</p>
+                <p class="stat-caption">Distinct student cities</p>
+            </article>
+            <article class="stat-card">
+                <div class="stat-icon stat-icon-warning" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4"/></svg>
+                </div>
+                <p class="stat-label">States represented</p>
+                <p class="stat-value">{{stats.statesRepresented}}</p>
+                <p class="stat-caption">Distinct states and territories</p>
+            </article>
+        </section>
+        <section class="content-panel quick-actions">
+            <div>
+                <p class="eyebrow">QUICK ACTIONS</p>
+                <h2>Manage student records</h2>
+                <p class="panel-description">Find a record, review directory details, or add a new student.</p>
+            </div>
+            <div class="quick-action-links">
+                <a class="btn btn-outline-primary" href="/students">Browse students</a>
+                <a class="btn btn-primary" href="/supplier-add">Create a record</a>
+            </div>
+        </section>
+    </main>
 </div>
 {{>footer}}

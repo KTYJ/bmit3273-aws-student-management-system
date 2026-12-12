@@ -114,22 +114,51 @@ Supplier.findByCriteria = (filters, result) => {
         params.push(filters.state);
     }
 
-    let query = "SELECT * FROM students";
+    let whereClause = "";
     if (conditions.length)
-        query += ` WHERE ${conditions.join(" AND ")}`;
+        whereClause = ` WHERE ${conditions.join(" AND ")}`;
 
     const sortColumn = sortColumns[filters.sort] || sortColumns.name;
     const sortDirection = filters.direction === "desc" ? "DESC" : "ASC";
-    query += ` ORDER BY ${sortColumn} ${sortDirection}`;
 
-    dbConn.query(query, params, (err, res) => {
-        if (err) {
-            console.log("error: ", err);
-            result(err, null);
+    dbConn.query(`SELECT COUNT(*) AS total FROM students${whereClause}`, params, (countErr, countRows) => {
+        if (countErr) {
+            console.log("error: ", countErr);
+            result(countErr, null);
             return;
         }
-        result(null, res);
+
+        const total = countRows[0].total;
+        const totalPages = Math.max(1, Math.ceil(total / filters.pageSize));
+        const page = Math.min(filters.page, totalPages);
+        const offset = (page - 1) * filters.pageSize;
+        const query = `SELECT * FROM students${whereClause} ORDER BY ${sortColumn} ${sortDirection} LIMIT ? OFFSET ?`;
+
+        dbConn.query(query, [...params, filters.pageSize, offset], (err, res) => {
+            if (err) {
+                console.log("error: ", err);
+                result(err, null);
+                return;
+            }
+            result(null, res, total, page);
+        });
     });
+};
+
+Supplier.getDashboardStats = result => {
+    const dbConn = Supplier.dbConnect();
+    dbConn.query(
+        "SELECT COUNT(*) AS totalStudents, COUNT(DISTINCT city) AS citiesCovered, " +
+        "COUNT(DISTINCT state) AS statesRepresented FROM students",
+        (err, res) => {
+            if (err) {
+                console.log("error: ", err);
+                result(err, null);
+                return;
+            }
+            result(null, res[0]);
+        }
+    );
 };
 
 Supplier.findById = (supplierId, result) => {

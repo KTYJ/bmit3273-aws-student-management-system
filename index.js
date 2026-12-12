@@ -19,9 +19,7 @@ app.use(express.static('public'));
 app.use(favicon(__dirname + "/public/img/favicon.ico"));
 
 // list all the students
-app.get("/", (req, res) => {
-    res.render("home", {});
-});
+app.get("/", supplier.home);
 app.get("/students/check-email", supplier.checkEmail);
 app.get("/students/check-phone", supplier.checkPhone);
 app.get("/students/", supplier.findAll);

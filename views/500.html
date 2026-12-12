@@ -1,16 +1,16 @@
 {{>header}}
-<div class="container">
+<div class="app-layout">
     {{>nav}}
-    <div class="jumbotron">
-        <h1 class="display-4">There was an error 🙃</h1>
-        <p class="lead">Sorry, there was a problem with your request</p>
-        {{#message}}
-        <div class="alert alert-danger" role="alert">{{.}}</div>
-        {{/message}}
-        <hr class="my-4">
-        <p class="lead">
-            <a class="btn btn-primary btn-lg" href="/" role="button">Return to home page</a>
-        </p>
-    </div>
+    <main id="main-content" class="app-shell">
+        <section class="content-panel error-panel">
+            <p class="eyebrow">REQUEST ERROR</p>
+            <h1>We couldn’t complete that request</h1>
+            <p class="page-subtitle">Please try again. Your existing records are unchanged.</p>
+            {{#message}}
+            <div class="alert alert-danger" role="alert">{{.}}</div>
+            {{/message}}
+            <a class="btn btn-primary" href="/">Return to overview</a>
+        </section>
+    </main>
 </div>
 {{>footer}}

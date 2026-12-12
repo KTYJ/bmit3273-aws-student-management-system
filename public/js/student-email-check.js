@@ -14,6 +14,7 @@
     let phoneRequestId = 0;
     let availableEmail = null;
     let availablePhone = null;
+    let submitPending = false;
 
     const checkEmail = async () => {
         const email = emailInput.value.trim();
@@ -164,14 +165,27 @@
     phoneInput.addEventListener("blur", checkPhone);
     form.addEventListener("submit", async event => {
         event.preventDefault();
+        if (submitPending)
+            return;
+        submitPending = true;
+
         const email = emailInput.value.trim().toLowerCase();
         const emailIsAvailable = availableEmail === email || await checkEmail();
-        if (!emailIsAvailable)
+        if (!emailIsAvailable) {
+            submitPending = false;
             return;
+        }
 
         const phone = phoneInput.value.trim();
         const phoneIsAvailable = availablePhone === phone || await checkPhone();
-        if (phoneIsAvailable)
-            form.submit();
+        if (!phoneIsAvailable) {
+            submitPending = false;
+            return;
+        }
+
+        const submitButton = form.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        submitButton.textContent = "Saving...";
+        form.submit();
     });
 })();

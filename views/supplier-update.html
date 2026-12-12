@@ -1,51 +1,60 @@
 {{>header}}
-<div class="container">
+<div class="app-layout">
     {{>nav}}
-    <a class="btn btn-outline-secondary mt-3" href="/students">Return to students</a>
-    <div class="mt-2">
-        {{#errors}}
-        <div class="alert alert-warning" role="alert">
-            {{msg}}
+    <main id="main-content" class="app-shell">
+        {{#supplier}}
+        <header class="page-heading">
+            <div>
+                <p class="eyebrow">STUDENT DIRECTORY</p>
+                <h1>Edit student</h1>
+                <p class="page-subtitle">Update record for {{name}}.</p>
+            </div>
+            <a class="btn btn-outline-secondary" href="/students">Back to students</a>
+        </header>
+        {{#hasErrors}}
+        <div class="alert alert-danger" role="alert">
+            <strong>Review these fields:</strong>
+            <ul class="mb-0 mt-1">
+                {{#errors}}<li>{{msg}}</li>{{/errors}}
+            </ul>
         </div>
-        {{/errors}}
-    </div>
-    {{#supplier}}
-    <form action="/supplier-update" method="POST">
-        <input type="hidden" id="id" name="id" value="{{id}}">
-        {{>supplier-form-fields}}
-        <button type="submit" class="btn btn-primary">Submit</button>
-    </form>
-
-    <!-- Button trigger modal -->
-    <button type="button" class="float-right btn btn-danger" data-toggle="modal" data-target="#exampleModal">
-        Delete this student
-    </button>
-
-    <!-- Modal -->
-    <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Delete student</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    Are you sure you want to delete student {{name}}?
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                    <form action="/supplier-remove/{{id}}" method="POST">
-                        <button type="submit" class="float-right btn btn-danger">Delete this student</button>
-                    </form>
+        {{/hasErrors}}
+        <form action="/supplier-update" method="POST" class="form-panel" data-student-form>
+            <input type="hidden" id="id" name="id" value="{{id}}">
+            {{>supplier-form-fields}}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save changes</button>
+                <a class="btn btn-outline-secondary" href="/students">Cancel</a>
+            </div>
+        </form>
+        <div class="delete-action">
+            <button type="button" class="btn btn-outline-danger" data-toggle="modal" data-target="#deleteStudentModal">
+                Delete student
+            </button>
+        </div>
+        <div class="modal fade" id="deleteStudentModal" tabindex="-1" role="dialog"
+             aria-labelledby="deleteStudentModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="deleteStudentModalLabel">Delete student</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        Delete <strong>{{name}}</strong>? This action cannot be undone.
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                        <form action="/supplier-remove/{{id}}" method="POST">
+                            <button type="submit" class="btn btn-danger">Delete student</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-
-
-    {{/supplier}}
-
+        {{/supplier}}
+    </main>
 </div>
 {{>footer}}
