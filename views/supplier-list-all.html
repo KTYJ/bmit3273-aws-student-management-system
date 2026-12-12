@@ -1,0 +1,129 @@
+{{>header}}
+<div class="container">
+    {{>nav}}
+    <h1>All students</h1>
+    {{#successMessage}}
+    <div class="alert alert-success" role="alert">{{successMessage}}</div>
+    {{/successMessage}}
+    <form class="mb-3" method="get" action="/students">
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label for="student-search">Search all fields</label>
+                <input class="form-control" id="student-search" name="q" type="search"
+                       placeholder="Name, address, city, state, email, phone" value="{{searchTerm}}">
+            </div>
+            <div class="form-group col-md-3">
+                <label for="city-filter">City</label>
+                <input class="form-control" id="city-filter" name="city" type="search"
+                       placeholder="Filter by city" value="{{city}}">
+            </div>
+            <div class="form-group col-md-3">
+                <label for="state-filter">State</label>
+                <select class="form-control" id="state-filter" name="state">
+                    <option value="">All states</option>
+                    {{#stateOptions}}
+                    <option value="{{value}}" {{#selected}}selected{{/selected}}>{{value}}</option>
+                    {{/stateOptions}}
+                </select>
+            </div>
+            <div class="form-group col-md-2">
+                <label for="sort-field">Sort by</label>
+                <select class="form-control" id="sort-field" name="sort">
+                    {{#sortOptions}}
+                    <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
+                    {{/sortOptions}}
+                </select>
+            </div>
+        </div>
+        <div class="form-inline">
+            <label class="mr-2" for="sort-direction">Order</label>
+            <select class="form-control mr-2" id="sort-direction" name="direction">
+                {{#directionOptions}}
+                <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
+                {{/directionOptions}}
+            </select>
+            <button class="btn btn-primary" type="submit">Apply</button>
+            {{#hasCriteria}}
+            <a class="btn btn-link" href="/students">Clear filters</a>
+            {{/hasCriteria}}
+        </div>
+    </form>
+    <form id="delete-students-form" method="post" action="/students/delete-selected">
+        <button id="delete-selected-trigger" class="btn btn-danger mb-3" type="button"
+                data-toggle="modal" data-target="#confirmSelectedDeleteModal" hidden>
+            Delete selected students
+        </button>
+        <table class="table table-hover">
+            <thead>
+            <tr>
+                <th scope="col"><span class="sr-only">Select</span></th>
+                <th scope="col">Name</th>
+                <th scope="col">Address</th>
+                <th scope="col">City</th>
+                <th scope="col">State</th>
+                <th scope="col">Email</th>
+                <th scope="col">Phone</th>
+                <th scope="col"></th>
+            </tr>
+            </thead>
+            <tbody>
+            {{#students}}
+            <tr>
+                <td><input type="checkbox" name="ids" value="{{id}}" aria-label="Select {{name}}"></td>
+                <th scope="row">{{name}}</th>
+                <td>{{address}}</td>
+                <td>{{city}}</td>
+                <td>{{state}}</td>
+                <td>{{email}}</td>
+                <td>{{phone}}</td>
+                <td><h4><span class="badge badge-info"><a class="text-light"
+                                                          href="/supplier-update/{{id}}">edit</a></span></h4></td>
+            </tr>
+            {{/students}}
+            </tbody>
+        </table>
+    </form>
+    <div class="modal fade" id="confirmSelectedDeleteModal" tabindex="-1" role="dialog"
+         aria-labelledby="confirmSelectedDeleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmSelectedDeleteModalLabel">Delete selected students</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    Delete the selected students? This cannot be undone.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger" form="delete-students-form">
+                        Delete selected students
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {{^students}}
+    <p>No students match the selected criteria.</p>
+    {{/students}}
+    <h4><a class="badge badge-success" href="/supplier-add">Add a new student</a></h4>
+
+</div>
+<script>
+    const deleteStudentsForm = document.getElementById("delete-students-form");
+    const deleteSelectedButton = document.getElementById("delete-selected-trigger");
+    const studentCheckboxes = deleteStudentsForm.querySelectorAll('input[name="ids"]');
+    const updateDeleteButton = () => {
+        deleteSelectedButton.hidden = !deleteStudentsForm.querySelector('input[name="ids"]:checked');
+    };
+
+    studentCheckboxes.forEach(checkbox => checkbox.addEventListener("change", updateDeleteButton));
+    deleteStudentsForm.addEventListener("submit", function (event) {
+        if (!this.querySelector('input[name="ids"]:checked')) {
+            event.preventDefault();
+        }
+    });
+</script>
+{{>footer}}

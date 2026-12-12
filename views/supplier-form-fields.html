@@ -1,0 +1,52 @@
+<div class="alert alert-primary">
+    All fields are required
+</div>
+<div class="form-group">
+    <label for="name">Name</label>
+    <input value="{{supplier.name}}" type="text" class="form-control" id="name" name="name" aria-describedby="nameHelp" placeholder="Enter name">
+    <small id="nameHelp" class="form-text text-muted">Name as printed on Student ID</small>
+</div>
+<div class="form-group">
+    <label for="email">Email</label>
+    <input value="{{supplier.email}}" type="email" class="form-control" id="email" name="email"
+           data-student-id="{{supplier.id}}" aria-describedby="emailHelp emailAvailability"
+           placeholder="name-AB12@student.xyz.edu.my" required
+           pattern="[A-Za-z0-9._+-]+-[A-Za-z]{2}[0-9]{2}@student\.xyz\.edu\.my"
+           title="Use format name-ab12@student.xyz.edu.my.">
+    <!-- <small id="emailHelp" class="form-text text-muted">Use format name-ab12@student.xyz.edu.my, e.g. johnprice-aj23@student.xyz.edu.my.</small> -->
+    <small id="emailAvailability" class="form-text" aria-live="polite"></small>
+</div>
+<div class="form-group">
+    <label for="address">Address</label>
+    <input value="{{supplier.address}}" type="text" class="form-control" id="address" name="address"
+           aria-describedby="addressHelp" placeholder="enter address" required pattern=".*[\p{L}\p{M}].*"
+           title="Include at least one letter in the address.">
+    <small id="addressHelp" class="form-text text-muted">Address for this student</small>
+</div>
+<div class="form-group">
+    <label for="city">City</label>
+    <input value="{{supplier.city}}" type="text" class="form-control" id="city" name="city"
+           aria-describedby="cityHelp" placeholder="enter city" required pattern=".*[\p{L}\p{M}].*"
+           title="Include at least one letter; numbers are allowed.">
+    <small id="cityHelp" class="form-text text-muted">City for this student</small>
+</div>
+<div class="form-group">
+    <label for="state">State</label>
+    <select class="form-control" id="state" name="state" aria-describedby="stateHelp" required>
+        <option value="" {{#statePlaceholderSelected}}selected{{/statePlaceholderSelected}}>Select a state or federal territory</option>
+        {{#stateOptions}}
+        <option value="{{value}}" {{#selected}}selected{{/selected}}>{{value}}</option>
+        {{/stateOptions}}
+    </select>
+    <small id="stateHelp" class="form-text text-muted">Select a Malaysian state or federal territory</small>
+</div>
+<div class="form-group">
+    <label for="phone">Phone</label>
+    <input value="{{supplier.phone}}" type="tel" inputmode="numeric" pattern="(?:01[02-9][0-9]{7}|011[0-9]{8})"
+           maxlength="11" required class="form-control" id="phone" name="phone"
+           data-student-id="{{supplier.id}}" aria-describedby="phoneHelp phoneAvailability"
+           placeholder="01XXXXXXXX or 011XXXXXXXX">
+    <small id="phoneHelp" class="form-text text-muted">Enter a Malaysian mobile number using digits only: 01XXXXXXXX or 011XXXXXXXX.</small>
+    <small id="phoneAvailability" class="form-text" aria-live="polite"></small>
+</div>
+<script src="/js/student-email-check.js" defer></script>

@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+.aws/
+.ssh/
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# Database backups
+*.sql
+!database/migrations/*.sql
+*.dump
+
+# Backup files
+*.backup
+*.bak
+*.tar.gz
+*.zip
+
+# Logs
+*.log
+logs/
+
+# IDE settings
+.vscode/
+.kilocode/
+.kilo/
+
+# Operating system files
+.DS_Store
+Thumbs.db
