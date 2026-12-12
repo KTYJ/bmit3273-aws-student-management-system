@@ -1,5 +1,15 @@
 const mysql = require("mysql2");
 const dbConfig = require("../config/config");
+const pool = mysql.createPool({
+    host: dbConfig.APP_DB_HOST,
+    user: dbConfig.APP_DB_USER,
+    password: dbConfig.APP_DB_PASSWORD,
+    database: dbConfig.APP_DB_NAME,
+    connectionLimit: 5,
+    waitForConnections: true,
+    queueLimit: 50,
+    connectTimeout: 10000
+});
 // constructor
 const Supplier = function (supplier) {
     this.id = supplier.id;
@@ -10,28 +20,8 @@ const Supplier = function (supplier) {
     this.email = supplier.email;
     this.phone = supplier.phone;
 };
-// connecting on each request so the server will start without a db connection, plus
-//   a simple mechanism enabling the app to recover from a momentary missing db connection
-Supplier.dbConnect = () => {
-    const connection = mysql.createConnection({
-        host: dbConfig.APP_DB_HOST,
-        user: dbConfig.APP_DB_USER,
-        password: dbConfig.APP_DB_PASSWORD,
-        database: dbConfig.APP_DB_NAME
-    });
-    connection.connect(error => {
-        if (error) {
-            console.log("Error connecting to Db")
-            throw error;
-        }
-        console.log("Successfully connected to the database.");
-    });
-    return connection;
-}
-
 Supplier.create = (newSupplier, result) => {
-    const dbConn = Supplier.dbConnect();
-    dbConn.query("INSERT INTO students SET ?", newSupplier, (err, res) => {
+    pool.query("INSERT INTO students SET ?", newSupplier, (err, res) => {
         if (err) {
             console.log("error: ", err);
             result(err.code === "ER_DUP_ENTRY" ? {kind: "duplicate_email"} : err, null);
@@ -43,7 +33,6 @@ Supplier.create = (newSupplier, result) => {
 };
 
 Supplier.emailExists = (email, excludeId, result) => {
-    const dbConn = Supplier.dbConnect();
     let query = "SELECT id FROM students WHERE LOWER(email) = LOWER(?)";
     const params = [email];
 
@@ -52,7 +41,7 @@ Supplier.emailExists = (email, excludeId, result) => {
         params.push(excludeId);
     }
 
-    dbConn.query(`${query} LIMIT 1`, params, (err, res) => {
+    pool.query(`${query} LIMIT 1`, params, (err, res) => {
         if (err) {
             console.log("error: ", err);
             result(err, null);
@@ -63,7 +52,6 @@ Supplier.emailExists = (email, excludeId, result) => {
 };
 
 Supplier.phoneExists = (phone, excludeId, result) => {
-    const dbConn = Supplier.dbConnect();
     let query = "SELECT id FROM students WHERE phone = ?";
     const params = [phone];
 
@@ -72,7 +60,7 @@ Supplier.phoneExists = (phone, excludeId, result) => {
         params.push(excludeId);
     }
 
-    dbConn.query(`${query} LIMIT 1`, params, (err, res) => {
+    pool.query(`${query} LIMIT 1`, params, (err, res) => {
         if (err) {
             console.log("error: ", err);
             result(err, null);
@@ -83,7 +71,6 @@ Supplier.phoneExists = (phone, excludeId, result) => {
 };
 
 Supplier.findByCriteria = (filters, result) => {
-    const dbConn = Supplier.dbConnect();
     const sortColumns = {
         name: "name",
         address: "address",
@@ -121,7 +108,7 @@ Supplier.findByCriteria = (filters, result) => {
     const sortColumn = sortColumns[filters.sort] || sortColumns.name;
     const sortDirection = filters.direction === "desc" ? "DESC" : "ASC";
 
-    dbConn.query(`SELECT COUNT(*) AS total FROM students${whereClause}`, params, (countErr, countRows) => {
+    pool.query(`SELECT COUNT(*) AS total FROM students${whereClause}`, params, (countErr, countRows) => {
         if (countErr) {
             console.log("error: ", countErr);
             result(countErr, null);
@@ -134,7 +121,7 @@ Supplier.findByCriteria = (filters, result) => {
         const offset = (page - 1) * filters.pageSize;
         const query = `SELECT * FROM students${whereClause} ORDER BY ${sortColumn} ${sortDirection} LIMIT ? OFFSET ?`;
 
-        dbConn.query(query, [...params, filters.pageSize, offset], (err, res) => {
+        pool.query(query, [...params, filters.pageSize, offset], (err, res) => {
             if (err) {
                 console.log("error: ", err);
                 result(err, null);
@@ -146,8 +133,7 @@ Supplier.findByCriteria = (filters, result) => {
 };
 
 Supplier.getDashboardStats = result => {
-    const dbConn = Supplier.dbConnect();
-    dbConn.query(
+    pool.query(
         "SELECT COUNT(*) AS totalStudents, COUNT(DISTINCT city) AS citiesCovered, " +
         "COUNT(DISTINCT state) AS statesRepresented FROM students",
         (err, res) => {
@@ -162,8 +148,7 @@ Supplier.getDashboardStats = result => {
 };
 
 Supplier.findById = (supplierId, result) => {
-    const dbConn = Supplier.dbConnect();
-    dbConn.query(`SELECT * FROM students WHERE id = ${supplierId}`, (err, res) => {
+    pool.query("SELECT * FROM students WHERE id = ?", [supplierId], (err, res) => {
         if (err) {
             console.log("error: ", err);
             result(err, null);
@@ -179,8 +164,7 @@ Supplier.findById = (supplierId, result) => {
 };
 
 Supplier.updateById = (id, supplier, result) => {
-    const dbConn = Supplier.dbConnect();
-    dbConn.query(
+    pool.query(
         "UPDATE students SET name = ?, city = ?, address = ?, email = ?, phone = ?, state = ? WHERE id = ?",
         [supplier.name, supplier.city, supplier.address, supplier.email, supplier.phone, supplier.state, id],
         (err, res) => {
@@ -200,8 +184,7 @@ Supplier.updateById = (id, supplier, result) => {
 };
 
 Supplier.delete = (id, result) => {
-    const dbConn = Supplier.dbConnect();
-    dbConn.query("DELETE FROM students WHERE id = ?", id, (err, res) => {
+    pool.query("DELETE FROM students WHERE id = ?", [id], (err, res) => {
         if (err) {
             console.log("error: ", err);
             result(err, null);
@@ -217,9 +200,8 @@ Supplier.delete = (id, result) => {
 };
 
 Supplier.deleteMany = (ids, result) => {
-    const dbConn = Supplier.dbConnect();
     const placeholders = ids.map(() => "?").join(", ");
-    dbConn.query(`DELETE FROM students WHERE id IN (${placeholders})`, ids, (err, res) => {
+    pool.query(`DELETE FROM students WHERE id IN (${placeholders})`, ids, (err, res) => {
         if (err) {
             console.log("error: ", err);
             result(err, null);
@@ -231,8 +213,7 @@ Supplier.deleteMany = (ids, result) => {
 };
 
 Supplier.removeAll = result => {
-    const dbConn = Supplier.dbConnect();
-    dbConn.query("DELETE FROM students", (err, res) => {
+    pool.query("DELETE FROM students", (err, res) => {
         if (err) {
             console.log("error: ", err);
             result(err, null);
